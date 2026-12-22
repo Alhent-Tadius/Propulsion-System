@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Kalkulator propulsi kapal</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Kalkulator untuk memeriksa kecocokan mesin, gearbox, propeller, dan shaft kapal. Pengguna mengisi data singkat dari customer serta panjang dan lebar kapal, lalu melihat apakah setelannya OK dan berapa persen efisiensinya. Tampilan biru laut dan oranye dengan gambar rangkaian propulsi. Nama lain: kalkulator baling-baling, propeller calculator, marine shaft calculator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1826);--ink:light-dark(#0f1b28,#e8eff5);--soft:light-dark(#3d5166,#b4c5d5);--line:light-dark(#c3d0dc,#2c4a67);--field:light-dark(#fff,#12304d);--ok:light-dark(#0b6b3a,#6fdca0);--no:light-dark(#b3261e,#ffa99f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+header,main{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+header>*,main>*{max-width:1240px;margin-inline:auto}
+header{background:#0b1f33;color:#fff}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 auto 8px;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:0 0 14px}
+header p{margin-block:0;color:#c8d6e3}
+svg{display:block;width:100%;height:auto;margin-block:12px 4px}
+#angka{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-block:0}
+#angka dt{color:#c8d6e3}#angka dd{margin:0}#angka b{display:block;font-size:clamp(22px,3vw,34px);line-height:1.15}#angka small{font-size:14px;color:#c8d6e3}
+main{display:grid;gap:40px}
+.dua{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);width:100%}
+form{display:grid;gap:22px;align-content:start}form h2{margin:0}
+fieldset,#tambah>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;align-items:end;border:0;margin:0;padding:0}.tiga{grid-template-columns:repeat(3,minmax(0,1fr))}.lebar{grid-column:1/-1}
+legend{padding:0 0 8px;font-weight:700;font-size:18px}summary{min-height:44px;display:list-item;align-content:center;font-weight:700;cursor:pointer}[hidden]{display:none!important}
+form h2,.lebar{grid-column:1/-1}form h2{margin:0}
+label{display:block;font-weight:600}label small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+input,select{width:100%;min-height:44px;margin-top:4px;padding:8px 10px;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px}
+:focus-visible{outline:3px solid #f39513;outline-offset:2px}
+[aria-invalid=true]{border-color:var(--no)}
+button{min-height:44px;padding:8px 16px;font:inherit;font-weight:600;color:#0b1f33;background:#f39513;border:0;border-radius:6px;cursor:pointer}
+#putusan{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:20px 32px;margin-block:24px 0;padding-block:18px;border-block:1px solid #2c4a67;align-items:start}#putusan:empty{display:none}
+#putusan strong,#putusan b{display:block;font-size:clamp(26px,4vw,40px);line-height:1.1}#putusan .ok{color:#6fdca0}#putusan .no{color:#ffa99f}#putusan .mid{color:#ffd27d}#putusan small{font-size:15px;color:#c8d6e3}
+#cek{list-style:none;margin:0 0 32px;padding:0}#cek li{padding:14px 0;border-bottom:1px solid var(--line)}#cek li:first-child{border-top:1px solid var(--line)}
+#cek b{display:block}#cek .ok{color:var(--ok)}#cek .no{color:var(--no)}#cek button{margin-top:10px}
+#gear{max-height:390px;overflow-y:auto}#gear p{margin:0}#gear button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:10px 0;text-align:start;color:inherit;background:none;border-bottom:1px solid var(--line);border-radius:0}#gear button:hover{background:var(--field)}#gear small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.rumus{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 40px;margin:0}.rumus dt{font-weight:700}.rumus dd{margin:0;color:var(--soft)}
+#pesan{color:var(--no);font-weight:600}#pesan:empty{display:none}
+.catatan p{max-width:70ch;margin:0 0 10px}a{color:inherit}
+@media(max-width:860px){.dua{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#angka{grid-template-columns:1fr 1fr}#putusan{grid-template-columns:1fr 1fr}#putusan>:first-child{grid-column:1/-1}}
+</style></head><body>
+<header>
+<h1>Kalkulator propulsi kapal</h1>
+<p>Versi uji. Hasilnya perhitungan awal yang belum dibandingkan dengan kapal nyata. Jangan dipakai untuk memesan barang.</p>
+<div id="putusan" aria-live="polite"></div>
+<svg viewBox="0 0 1000 300" role="img" aria-label="Rangkaian propulsi: propeller, shaft, gearbox, dan mesin">
+<circle id="ruang" cx="125" cy="150" r="110" fill="none" stroke="#c8d6e3" stroke-width="2" stroke-dasharray="8 7"/>
+<rect x="125" y="141" width="420" height="18" fill="#9fb3c6"/><rect x="125" y="153" width="420" height="6" fill="#71879c"/>
+<rect x="270" y="130" width="170" height="40" rx="6" fill="#4d6780"/><rect x="270" y="152" width="170" height="18" rx="6" fill="#3a5269"/>
+<g id="baling" transform="translate(125 150)"></g>
+<g fill="#2f86c9"><rect x="510" y="122" width="20" height="56" rx="3" fill="#9fb3c6"/><path d="M530 95h110l30 25v110H530z"/><path d="M530 185h140v45H530z" fill="#1f669d"/><rect x="670" y="125" width="24" height="70" fill="#9fb3c6"/></g>
+<g><path d="M694 90h250v140H694z" fill="#2f86c9"/><path d="M694 180h250v50H694z" fill="#1f669d"/><path d="M712 60h214v30H712z" fill="#dbe6ef"/><path d="M712 78h214v12H712z" fill="#a9bfd2"/>
+<g fill="#0b1f33" opacity=".45"><rect x="716" y="108" width="24" height="54" rx="4"/><rect x="753" y="108" width="24" height="54" rx="4"/><rect x="790" y="108" width="24" height="54" rx="4"/><rect x="827" y="108" width="24" height="54" rx="4"/><rect x="864" y="108" width="24" height="54" rx="4"/><rect x="901" y="108" width="24" height="54" rx="4"/></g>
+<circle cx="956" cy="160" r="26" fill="#dbe6ef"/><circle cx="956" cy="160" r="10" fill="#71879c"/><path d="M730 230h40v22h-40zM868 230h40v22h-40z" fill="#71879c"/></g>
+<path d="M500 252h470v10H500z" fill="#4d6780"/>
+</svg>
+<dl id="angka"></dl>
+</header>
+<main>
+<div class="dua">
+<form id="isi">
+<h2>Data dari customer</h2>
+<fieldset><legend>Mesin</legend>
+<label>Daya<input id="daya" inputmode="decimal"></label>
+<label>Satuan<select id="satuan"><option>HP</option><option>PS</option><option>kW</option></select></label>
+<label>Putaran (rpm)<input id="rpm" inputmode="decimal"></label>
+<label>Jumlah mesin<select id="unit"><option>1</option><option>2</option><option>3</option></select></label>
+</fieldset>
+<fieldset><legend>Gearbox</legend>
+<label>Model<select id="model"><option value="">Tidak ada di daftar</option></select></label>
+<label id="lRasio">Rasio<select id="rasio"></select></label>
+<label id="lLain">Rasio<input id="rasioLain" inputmode="decimal"></label>
+</fieldset>
+<fieldset><legend>Propeller</legend>
+<label>Diameter (inci)<input id="diaP" inputmode="decimal"></label>
+<label>Jumlah daun<select id="daun"><option>3</option><option>4</option><option>2</option></select></label>
+</fieldset>
+<fieldset class="tiga"><legend>Shaft</legend>
+<label>Panjang (m)<input id="panjangS" inputmode="decimal"></label>
+<label>Diameter<input id="shaft" inputmode="decimal"></label>
+<label>Satuan<select id="satuanS"><option>mm</option><option>inci</option></select></label>
+</fieldset>
+<fieldset><legend>Kapal</legend>
+<label>Panjang (m)<input id="panjang" inputmode="decimal"></label>
+<label>Lebar (m)<input id="lebar" inputmode="decimal"></label>
+<label class="lebar">Jenis kapal<select id="jenis"><option value="gemuk">LCT, tongkang, tugboat</option><option value="sedang">Kapal ikan, phinisi, kargo</option><option value="cepat">Patroli, speedboat, penumpang cepat</option></select></label>
+</fieldset>
+<details id="tambah"><summary>Data tambahan bila ada</summary><div>
+<label class="lebar">Ambil daya dari katalog mesin<select id="mesin"><option value="">Pilih mesin</option></select></label>
+<label>Kecepatan kapal (knot)<small>Kosong: diperkirakan</small><input id="knot" inputmode="decimal"></label>
+<label>Pitch propeller (inci)<small>Kosong: diperkirakan</small><input id="pitP" inputmode="decimal"></label>
+<label>Ruang untuk propeller (inci)<small>Diameter terbesar yang muat</small><input id="muat" inputmode="decimal"></label>
+<label>Kuat tarik shaft (N/mm²)<small>400 bila tidak diketahui</small><input id="tarik" inputmode="decimal"></label>
+<label class="lebar">Pemasangan propeller<select id="pasang"><option value="1.26">Dengan pasak</option><option value="1.22">Tanpa pasak atau flange</option></select></label>
+</div></details>
+</form>
+<section>
+<h2>Hasil pemeriksaan</h2>
+<p id="pesan" role="alert"></p>
+<ul id="cek"></ul>
+<h2>Gearbox lain yang cocok</h2>
+<div id="gear"></div>
+</section>
+</div>
+<section><h2>Yang diperkirakan kalkulator</h2><dl class="rumus" id="kira"></dl></section>
+<section><h2>Rumus yang dipakai</h2><dl class="rumus">
+<div><dt>Putaran propeller</dt><dd>Putaran mesin ÷ rasio gearbox</dd></div>
+<div><dt>Cadangan gearbox</dt><dd>(nilai kW/r/min × rpm mesin ÷ kW mesin − 1) × 100. Minimal 10%.</dd></div>
+<div><dt>Diameter shaft (mm)</dt><dd>100 × k × ∛(kW ÷ rpm propeller × 560 ÷ (kuat tarik + 160)). k = 1,26 dengan pasak, 1,22 tanpa pasak. Kuat tarik dihitung paling tinggi 600.</dd></div>
+<div><dt>Jarak bantalan shaft (mm)</dt><dd>Sampai 350 rpm: K1 × √diameter. Di atasnya: K2 × √(diameter ÷ rpm). Bantalan oli: K1 450, K2 8.400. Bantalan karet: K1 280, K2 5.200.</dd></div>
+<div><dt>Berat kapal</dt><dd>Panjang garis air × lebar × sarat × koefisien blok × 1,025. Panjang garis air = 95% panjang kapal.</dd></div>
+<div><dt>Kecepatan kapal lambat</dt><dd>10,665 ÷ ∛(berat dalam lb ÷ HP total) × √panjang garis air dalam kaki, paling tinggi 1,34 × √panjang.</dd></div>
+<div><dt>Kecepatan kapal cepat</dt><dd>Yang lebih tinggi antara rumus di atas (paling tinggi 2,9 × √panjang) dan rumus Crouch: 150 ÷ √(berat dalam lb ÷ HP total).</dd></div>
+<div><dt>Pitch dan beban mesin</dt><dd>Beban = daya yang diserap propeller ÷ (daya mesin − rugi 3%), dari data uji Wageningen B-series. Pitch perkiraan adalah pitch yang membuat beban 100%.</dd></div>
+<div><dt>Efisiensi propulsi</dt><dd>Efisiensi propeller B-series × 97%. Artinya, bagian tenaga mesin yang menjadi tenaga dorong.</dd></div>
+<div><dt>Dibanding setelan terbaik</dt><dd>Efisiensi setelan ini ÷ efisiensi tertinggi dari semua rasio gearbox ADVANCE dan FADA yang sesuai, dengan propeller yang tidak lebih besar.</dd></div>
+<div><dt>Diameter propeller, bila kosong</dt><dd>632,7 × HP^0,2 ÷ rpm^0,6 inci untuk 3 daun. Dikali 0,94 untuk 4 daun dan 1,05 untuk 2 daun.</dd></div>
+<div><dt>Syarat “Setelan OK”</dt><dd>Semua pemeriksaan cocok, beban mesin 85–102%, dan minimal 90% dari setelan terbaik. Batas 85, 90, dan 102 ditetapkan untuk kalkulator ini, bukan standar resmi.</dd></div>
+</dl></section>
+<section class="catatan"><h2>Batas perhitungan</h2>
+<p>Persentase di atas menilai mesin, gearbox, dan propeller, bukan seluruh kapal. Kecepatan, berat kapal, dan pitch hanya perkiraan bila tidak diisi. Rentang hasil dihitung dengan kecepatan 15% lebih rendah dan lebih tinggi.</p>
+<p>Gaya dorong dihitung saat kapal berjalan. Saat menarik beban atau mulai bergerak, gayanya lebih besar. Getaran dan kavitasi belum dihitung. Luas daun dianggap 0,38 untuk 2 daun, 0,50 untuk 3 daun, dan 0,55 untuk 4 daun.</p>
+<p>Rumus shaft berlaku untuk shaft tempa lurus, pejal, dan terlindung dari air laut. Ukuran akhir harus diperiksa oleh pabrik propeller dan badan klasifikasi.</p>
+<p>Sumber: <a href="https://www.turkloydu.org/pdf-files/iacs-karar-ve-csr-degisimleri/iacs-es-gereklilikleri/UR_M68_Rev2_TR_EN.pdf">IACS UR M68 Rev.2</a> untuk diameter shaft; <a href="https://armcol.org/wp-content/uploads/2024/08/3246.-GL-Rules-for-Classification-and-Construction.pdf">aturan Germanischer Lloyd</a> untuk jarak bantalan; <a href="https://doi.org/10.3233/ISP-1975-2225102">Oosterveld dan van Oossanen (1975)</a> untuk B-series; metode Dave Gerr, Propeller Handbook, dari kutipan sumber lain, untuk kecepatan dan diameter propeller; ADVANCE Product Guide (April 2021) dan FADA Product Guide untuk gearbox.</p>
+</section>
+</main>
+<script src="data.js"></script>
+<script src="rumus.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i);
+const f = (x, d = 0) => x.toLocaleString("id-ID", { maximumFractionDigits: d });
+const teks = x => String(x).replace(".", ",");
+const angka = i => { const s = $(i).value.trim().replace(",", "."); return s === "" ? null : Number(s); };
+const AWAL = { daya: "1000", satuan: "HP", rpm: "1500", unit: "1", model: "ADVANCE|HCT800", rasio: "4.95", rasioLain: "", diaP: "72", daun: "4", panjangS: "6", shaft: "180", satuanS: "mm", panjang: "30", lebar: "8", jenis: "gemuk", knot: "", pitP: "", muat: "", tarik: "400", pasang: "1.26" };
+// [min, maks, nama, wajib]
+const BATAS = { daya: [10, 5000, "Daya mesin", 1], rpm: [300, 4000, "Putaran mesin", 1], rasioLain: [1, 25, "Rasio gearbox"], diaP: [10, 200, "Diameter propeller"], panjangS: [0.3, 60, "Panjang shaft"], shaft: [1, 600, "Diameter shaft"], panjang: [4, 150, "Panjang kapal"], lebar: [1, 40, "Lebar kapal"], knot: [3, 45, "Kecepatan kapal"], pitP: [5, 280, "Pitch propeller"], muat: [10, 200, "Ruang untuk propeller"], tarik: [400, 1500, "Kuat tarik", 1] };
+
+const pilihan = (a, isi) => a.map(x => `<option value="${x}">${isi(x)}</option>`).join("");
+$("model").insertAdjacentHTML("beforeend", ["ADVANCE", "FADA"].map(b => `<optgroup label="${b}">${pilihan(GB.filter(g => g.b === b).map(g => b + "|" + g.n), x => x.split("|")[1])}</optgroup>`).join(""));
+$("mesin").insertAdjacentHTML("beforeend", MESIN.map((m, i) => `<optgroup label="${m.nama}">${m.r.map((r, j) => `<option value="${i}-${j}">${r[0]} · ${f(r[1])} PS · ${f(r[2])} rpm</option>`).join("")}</optgroup>`).join(""));
+
+const gearDipilih = () => GB.find(g => g.b + "|" + g.n === $("model").value);
+function isiRasio(mau) {
+  const g = gearDipilih();
+  $("lRasio").hidden = !g; $("lLain").hidden = !!g;
+  if (!g) return;
+  const rs = g.g.flatMap(x => x[0]).sort((a, b) => a - b);
+  $("rasio").innerHTML = pilihan(rs, x => f(x, 2) + " : 1");
+  $("rasio").value = rs.reduce((a, b) => Math.abs(b - mau) < Math.abs(a - mau) ? b : a);
+}
+
+function gambar(jari, daun, muat) {
+  const bilah = Array.from({ length: daun }, (_, i) => `<g transform="rotate(${i * 360 / daun})"><path d="M-8 0C-${jari * .42} -${jari * .4} -${jari * .3} -${jari} 4 -${jari}C${jari * .3} -${jari * .9} ${jari * .22} -${jari * .35} 8 0z" fill="#f2b84a"/><path d="M0 0C${jari * .05} -${jari * .4} ${jari * .1} -${jari * .8} 4 -${jari}C${jari * .3} -${jari * .9} ${jari * .22} -${jari * .35} 8 0z" fill="#c98a2c"/></g>`).join("");
+  $("baling").innerHTML = bilah + `<circle r="17" fill="#ffd27d"/><circle r="7" fill="#8a5c17"/>`;
+  $("ruang").style.display = muat ? "" : "none";
+}
+
+const baris = (ok, judul, isi) => `<li><b class="${ok ? "ok" : "no"}">${ok ? "Cocok" : "Perlu diperiksa"}: ${judul}</b>${isi}</li>`;
+const info = (judul, isi) => `<li><b>${judul}</b>${isi}</li>`;
+const kisar = (a, d = 0) => { const x = f(Math.min(...a), d), y = f(Math.max(...a), d); return x === y ? x : x + "–" + y; };
+
+function hitung() {
+  let salah = "";
+  const v = {};
+  for (const [i, [lo, hi, nama, wajib]] of Object.entries(BATAS)) {
+    const x = v[i] = angka(i), buruk = x === null ? wajib : !(x >= lo && x <= hi);
+    $(i).setAttribute("aria-invalid", !!buruk);
+    if (buruk && !salah) salah = `${nama} harus berupa angka ${f(lo, 1)} sampai ${f(hi)}.`;
+  }
+  const g = gearDipilih();
+  if (!salah && !g && !v.rasioLain) salah = "Isi rasio gearbox.";
+  if (!salah && !v.knot && !(v.panjang && v.lebar)) salah = "Isi panjang dan lebar kapal, atau kecepatan kapal di data tambahan.";
+  if (!salah && v.panjang && v.lebar && v.panjang < 1.5 * v.lebar) salah = "Periksa panjang dan lebar kapal. Panjang seharusnya jauh lebih besar dari lebar.";
+  $("pesan").textContent = salah;
+  if (salah) { for (const i of ["putusan", "angka", "cek", "gear", "kira"]) $(i).innerHTML = ""; return; }
+
+  const kw = v.daya * KW[$("satuan").value], masuk = kw * (1 - RUGI), daun = +$("daun").value, k = +$("pasang").value;
+  const rasio = g ? +$("rasio").value : v.rasioLain, n = putaranPropeller(v.rpm, rasio), hp = dayaShaft(kw);
+  const jenis = $("jenis").value, wake = LAMBUNG[jenis].wake;
+  const kapal = v.knot ? null : perkiraanKecepatan(jenis, v.panjang, v.lebar, hp * $("unit").value);
+  const knot = v.knot ?? kapal.knot;
+
+  const D = v.diaP ?? Math.min(diameterPropeller(hp, n, daun), v.muat ?? Infinity);
+  const nilai = V => {
+    const P = v.pitP ?? pitchSeimbang(D, n, daun, V, wake, masuk), x = P && kerjaPropeller(D, P, n, daun, V, wake);
+    return x && x.pd >= 0.5 && x.pd <= 1.4 && x.kt > 0 && x.kq > 0 ? { ...x, P } : null;
+  };
+  const kerja = nilai(knot), rentang = kerja ? (v.knot ? [kerja] : [nilai(knot * 0.85), kerja, nilai(knot * 1.15)].filter(Boolean)) : [];
+  const persen = kisar(rentang.map(x => x.efisiensi * (1 - RUGI) * 100)) + "%", pitch = kisar(rentang.map(x => x.P));
+  const beban = kerja && kerja.kw / masuk * 100, bebanOk = beban >= 85 && beban <= 102;
+  const terbaik = setelanTerbaik(GB, null, kw, v.rpm, daun, knot, wake, v.muat ?? D);
+  const banding = kerja && terbaik && Math.min(100, kerja.efisiensi / terbaik.efisiensi * 100);
+  const ds = diameterShaft(kw, n, v.tarik, k), pakai = Math.ceil(ds / 5) * 5, shaft = v.shaft && v.shaft * ($("satuanS").value === "inci" ? 25.4 : 1);
+
+  gambar(v.muat ? Math.min(140, 110 * D / v.muat) : 110, daun, v.muat);
+  $("angka").innerHTML = [
+    ["Propeller", `${f(D, 1)} inci, ${daun} daun`, kerja ? `Pitch ${v.pitP ? "" : "perkiraan "}${pitch} inci, ${f(n)} rpm` : `${f(n)} rpm`],
+    ["Shaft", shaft ? `${f(shaft)} mm` : `${f(pakai)} mm`, `Minimum ${f(ds)} mm, torsi ${f(torsi(kw, n))} Nm`],
+    ["Gearbox", g ? `${g.b} ${g.n}` : "Di luar daftar", `Rasio ${f(rasio, 2)} : 1`],
+    ["Mesin", `${$("unit").value > 1 ? $("unit").value + " × " : ""}${f(v.daya)} ${$("satuan").value}`, `${f(kw)} kW pada ${f(v.rpm)} rpm`]
+  ].map(([a, b, c]) => `<div><dt>${a}</dt><dd><b>${b}</b><small>${c}</small></dd></div>`).join("");
+
+  const belum = [];
+  let cek = "";
+  if (g) {
+    const [, c, lo, hi] = g.g.find(x => x[0].includes(rasio)), cadangan = c * v.rpm / kw - 1, dorong = kerja && kerja.kt * RHO * (n / 60) ** 2 * (D * 0.0254) ** 4 / 1000;
+    if (v.rpm < lo || v.rpm > hi) cek += baris(0, "gearbox", `Putaran mesin ${f(v.rpm)} rpm di luar rentang gearbox ini, yaitu ${f(lo)}–${f(hi)} rpm.`);
+    else cek += baris(cadangan >= 0.1, "gearbox", `Kapasitas ${f(c * v.rpm)} kW untuk mesin ${f(kw)} kW, ${cadangan < 0 ? `kurang ${f(-cadangan * 100)}%` : `cadangan ${f(cadangan * 100)}%`}.` + (cadangan >= 0 && cadangan < 0.1 ? " Cadangan sebaiknya minimal 10%." : ""));
+    if (dorong) cek += baris(dorong <= g.th, "gaya dorong gearbox", `Dorongan propeller sekitar ${f(dorong)} kN, batas gearbox ${f(g.th, 1)} kN.`);
+  } else { belum.push("gearbox"); cek += info("Gearbox belum diperiksa", "Model ini tidak ada di daftar, jadi kapasitasnya tidak diketahui."); }
+
+  if (kerja) cek += v.pitP
+    ? baris(bebanOk, "propeller dan mesin", `Propeller menyerap ${f(beban)}% tenaga yang tersedia. ` + (beban > 102 ? "Mesin kelebihan beban dan sulit mencapai putaran penuh. Kurangi pitch atau diameter." : beban < 85 ? "Tenaga mesin tidak terpakai penuh. Tambah pitch atau diameter." : "Mesin dapat mencapai putaran penuh."))
+    : baris(1, "propeller dan mesin", `Diameter ini sesuai bila pitch-nya sekitar ${pitch} inci. Tanyakan pitch yang terpasang untuk memastikan.`);
+  else if (v.pitP) cek += baris(0, "propeller dan mesin", "Perbandingan pitch dan diameter ini di luar data uji, atau propeller tidak menghasilkan dorongan pada kecepatan ini.");
+  else cek += baris(0, "propeller dan mesin", kerjaPropeller(D, D * 0.5, n, daun, knot, wake).kw > masuk
+    ? `Propeller ${f(D, 1)} inci terlalu besar untuk ${f(n)} rpm. Mesin kelebihan beban walaupun pitch-nya kecil. Pakai diameter lebih kecil atau rasio lebih tinggi.`
+    : `Propeller ${f(D, 1)} inci terlalu kecil untuk ${f(n)} rpm. Tenaga mesin tidak terserap penuh walaupun pitch-nya besar. Pakai diameter lebih besar atau rasio lebih rendah.`);
+  if (v.muat) cek += baris(D <= v.muat, "ruang propeller", `Propeller ${f(D, 1)} inci, ruang yang ada ${f(v.muat, 1)} inci.`);
+  if (D > 80 || D < 18) cek += info("Di luar katalog propeller TGP", "Katalog TGP berisi diameter 18 sampai 80 inci.");
+
+  if (shaft) cek += baris(shaft >= ds, "diameter shaft", `Shaft ${f(shaft, 1)} mm, minimum ${f(ds, 1)} mm untuk kuat tarik ${f(v.tarik)} N/mm².` + (shaft < ds && shaft >= diameterShaft(kw, n, 600, k) ? " Shaft ini bisa cukup bila bahannya lebih kuat. Tanyakan sertifikat bahannya." : ""));
+  else { belum.push("diameter shaft"); cek += info(`Shaft yang disarankan ${f(pakai)} mm`, `Minimum ${f(ds, 1)} mm, dibulatkan ke atas per 5 mm.`); }
+  if (v.panjangS) {
+    const [oli, karet] = ["oli", "karet"].map(b => jarakBantalan(shaft || pakai, n, b) / 1000), antara = x => Math.ceil(v.panjangS / x - 1e-9) - 1;
+    const kata = x => antara(x) ? `minimal ${antara(x)} bantalan tambahan di antara kedua ujung` : "tidak perlu bantalan tambahan di antara kedua ujung";
+    cek += info("Bantalan shaft", `Untuk shaft ${f(v.panjangS, 1)} m: bantalan karet ${kata(karet)} (jarak paling jauh ${f(karet, 1)} m); bantalan oli ${kata(oli)} (paling jauh ${f(oli, 1)} m).`);
+  }
+  if (terbaik && (!kerja || banding < 97 || (v.pitP && !bebanOk))) cek += info(`Setelan terbaik: efisiensi sekitar ${f(terbaik.efisiensi * (1 - RUGI) * 100)}%`, `Rasio ${f(terbaik.rasio, 2)}, propeller ${f(terbaik.D, 1)} × ${f(terbaik.P, 1)} inci.<br><button type="button" data-r="${terbaik.rasio}" data-d="${terbaik.D.toFixed(1)}">Pakai setelan ini</button>`);
+  $("cek").innerHTML = cek;
+
+  const lolos = !$("cek").querySelector(".no"), berat = beban > 102; // saat kelebihan beban, putaran penuh tidak tercapai
+  const sisa = belum.length ? ` Belum diperiksa: ${belum.join(" dan ")}.` : "";
+  const [kelas, kata, ket] = !lolos ? ["no", "Belum OK", berat ? "Mesin kelebihan beban, jadi persentase efisiensi belum bisa dinilai." : "Lihat bagian yang perlu diperiksa."]
+    : banding >= 90 ? ["ok", "Setelan OK", (v.pitP ? "Semua pemeriksaan cocok." : `Dengan syarat pitch propeller sekitar ${pitch} inci.`) + sisa]
+    : ["mid", "Belum efisien", "Aman untuk mesin, tetapi masih ada setelan yang lebih baik." + sisa];
+  $("putusan").innerHTML = `<div><strong class="${kelas}">${kata}</strong><small>${ket}</small></div>`
+    + (kerja && !berat ? `<div><b>${persen}</b><small>efisiensi propulsi: tenaga mesin yang menjadi dorongan</small></div>` : "")
+    + (banding && bebanOk ? `<div><b>${f(Math.floor(banding))}%</b><small>dibanding setelan terbaik untuk kapal ini</small></div>` : "");
+
+  $("kira").innerHTML = [
+    kapal ? ["Kecepatan kapal", `Sekitar ${f(knot, 1)} knot. Bila kecepatan sebenarnya diketahui, isi di data tambahan.`] : ["Kecepatan kapal", `${f(knot, 1)} knot, sesuai isian.`],
+    kapal && ["Berat kapal", `Sekitar ${f(kapal.ton)} ton, dengan sarat ${f(kapal.sarat, 1)} m dan koefisien blok ${f(LAMBUNG[jenis].cb, 2)}.`],
+    !v.pitP && kerja && ["Pitch propeller", `${pitch} inci, yaitu pitch yang pas dengan tenaga mesin.`],
+    ["Air di propeller", `Dianggap ${f(wake * 100)}% lebih lambat dari kecepatan kapal.`],
+    !v.diaP && ["Diameter propeller", `${f(D, 1)} inci.`]
+  ].filter(Boolean).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
+
+  $("gear").innerHTML = cariGearbox(GB, null, kw, v.rpm, rasio).filter(x => !g || x.merek !== g.b || x.nama !== g.n).map(x => `<button type="button" data-m="${x.merek}|${x.nama}" data-r="${x.rasio}"><span>${x.merek} ${x.nama}<small>Rasio ${f(x.rasio, 2)} : 1 · Batas gaya dorong ${f(x.dorong, 1)} kN · ${f(x.berat)} kg</small></span><span>+${f(x.cadangan * 100)}%</span></button>`).join("") || "<p>Tidak ada gearbox lain dengan rasio serupa dan cadangan 10–60%.</p>";
+}
+
+$("isi").addEventListener("submit", e => e.preventDefault());
+$("isi").addEventListener("input", e => {
+  const i = e.target.id;
+  if (i === "model") isiRasio(+$("rasio").value || angka("rasioLain") || 3);
+  if (i === "mesin" && e.target.value) {
+    const [a, b] = e.target.value.split("-"), r = MESIN[a].r[b];
+    $("daya").value = r[1]; $("satuan").value = "PS"; $("rpm").value = r[2];
+  }
+  if (["daya", "satuan", "rpm"].includes(i)) $("mesin").value = "";
+  hitung();
+});
+$("gear").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  $("model").value = b.dataset.m; isiRasio(+b.dataset.r); hitung(); $("model").focus(); });
+$("cek").addEventListener("click", e => { const { r, d } = e.target.dataset; if (!r) return;
+  const x = cariGearbox(GB, null, angka("daya") * KW[$("satuan").value], angka("rpm"), +r).find(x => x.rasio === +r);
+  $("model").value = x.merek + "|" + x.nama; isiRasio(x.rasio);
+  $("diaP").value = teks(d); $("pitP").value = ""; // pitch dihitung ulang supaya beban mesin pas
+  hitung(); $("model").focus(); });
+
+const hot = window.claude?.hot;
+hot?.snapshot(() => ({ isi: Object.fromEntries(Object.keys(AWAL).map(i => [i, $(i).value])), buka: $("tambah").open }));
+function mulai(d) {
+  const a = { ...AWAL, ...d?.isi };
+  for (const i in a) if (i !== "rasio" && i in AWAL) $(i).value = a[i];
+  isiRasio(+a.rasio); $("tambah").open = !!d?.buka; hitung();
+}
+hot?.ready ? hot.ready(mulai) : mulai(hot?.data);
+}
+</script>
+</body></html>
